@@ -157,7 +157,9 @@ impl App {
         ) {
             ui.spinner();
         }
+        // Without a name of its own it would lose the keyboard when the spinner comes or goes.
         let text = TextEdit::singleline(&mut self.address)
+            .id_salt("address")
             .hint_text("Address or search")
             .desired_width(f32::INFINITY);
         let text = ui.add(text);
