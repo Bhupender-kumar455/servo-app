@@ -175,9 +175,11 @@ impl App {
             self.view.load(url);
             self.focus_page = true;
         }
-        // Not while something is being typed.
+        // Not while something is being typed. `text.has_focus()` would be false as soon as another
+        // window is in front.
+        let typing = ui.memory(|memory| memory.has_focus(text.id));
         let url = self.view.url();
-        if url != self.url && !text.has_focus() {
+        if url != self.url && !typing {
             self.address = url.as_ref().map_or_else(String::new, Url::to_string);
             self.url = url;
         }
@@ -212,8 +214,8 @@ impl App {
             vertical_arrows: true,
             escape: true,
         };
-        // Not `page.has_focus()`: that is false as soon as another window is in front, and the page
-        // would never hear that the keys were let go.
+        // Not `page.has_focus()` here either, or the page would never hear that the keys were let
+        // go.
         let focused = ui.memory_mut(|memory| {
             memory.set_focus_lock_filter(page.id, keys);
             memory.has_focus(page.id)
