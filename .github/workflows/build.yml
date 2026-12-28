@@ -27,11 +27,17 @@ jobs:
           key: servo-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: servo-
       - run: cargo build --release --locked
+      # The program needs ANGLE next to it. Stops here if one of the files is missing.
+      - run: |
+          New-Item -ItemType Directory C:\servo-app
+          Copy-Item C:\t\release\servo-app.exe C:\servo-app
+          foreach ($dll in 'libEGL.dll', 'libGLESv2.dll') {
+            Copy-Item (Get-ChildItem C:\t\release\build -Recurse -Filter $dll | Select-Object -First 1).FullName C:\servo-app
+          }
       - uses: actions/upload-artifact@v7
         with:
           name: servo-app
-          path: C:\t\release\servo-app.exe
-          if-no-files-found: error
+          path: C:\servo-app
       - run: cargo test --release --locked
       # Also after a failed build: compiling Servo takes far longer than everything else.
       - uses: actions/cache/save@v6

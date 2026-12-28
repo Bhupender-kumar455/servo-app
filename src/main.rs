@@ -28,7 +28,7 @@ use eframe::{
     glow::{self, HasContext, PixelUnpackData},
 };
 use euclid::Scale;
-use gleam::gl::{Gl, GlFns};
+use gleam::gl::{Gl, GlFns, GlesFns};
 use servo::{
     ClipboardAction, Code, CreateNewWebViewRequest, Cursor, DeviceIntRect, DevicePoint,
     EventLoopWaker, InputEvent, Key, KeyState, KeyboardEvent, LoadStatus, Location, Modifiers,
@@ -334,7 +334,10 @@ impl Surface {
         let find = |name: &str| find(&CString::new(name).expect("a name without a zero"));
         let surface = unsafe {
             Self {
-                gleam: GlFns::load_with(find),
+                gleam: match gl.version().is_embedded {
+                    true => GlesFns::load_with(find),
+                    false => GlFns::load_with(find),
+                },
                 framebuffer: gl.create_framebuffer()?,
                 texture: gl.create_texture()?,
                 depth: gl.create_renderbuffer()?,

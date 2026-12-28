@@ -6,8 +6,9 @@ publish = false
 
 [dependencies]
 eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow"] }
+# no-wgl: builds ANGLE, see the end of this file.
 # subtlecrypto: encryption for scripts, which many sites ask for.
-servo = { version = "=0.9.0", features = ["subtlecrypto"] }
+servo = { version = "=0.9.0", features = ["no-wgl", "subtlecrypto"] }
 # These are all part of Servo or eframe already. Named here for the types in their functions.
 dpi = "0.1"
 euclid = "0.22"
@@ -17,3 +18,8 @@ url = "2.5"
 
 [profile.release]
 strip = true
+
+# Makes Windows draw with ANGLE, which turns OpenGL into Direct3D, as Servo's own browser does. Intel's
+# OpenGL driver crashes on some of Servo's shaders.
+[patch.crates-io]
+glutin-winit = { path = "glutin-winit" }
