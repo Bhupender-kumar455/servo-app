@@ -1,0 +1,11 @@
+# The same settings as in Servo's own build (its .cargo/config.toml).
+[target.x86_64-pc-windows-msvc]
+linker = "lld-link.exe"
+
+[env]
+CC_x86_64_pc_windows_msvc = "clang-cl.exe"
+CXX_x86_64_pc_windows_msvc = "clang-cl.exe"
+PYTHON3 = "python"
+SERVO_STYLE_THREAD_STACK_SIZE_KB = "8192"
+# Ours: the encryption library takes its ready-made parts where the NASM assembler is missing.
+AWS_LC_SYS_PREBUILT_NASM = "1"

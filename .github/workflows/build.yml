@@ -1,0 +1,41 @@
+name: Build
+
+on:
+  push:
+    paths-ignore: ["*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 150
+    env:
+      # The version that Servo 0.9 itself is built with.
+      RUSTUP_TOOLCHAIN: 1.99.1
+      LIBCLANG_PATH: C:\Program Files\LLVM\bin
+      # Short, because the paths inside get very long.
+      CARGO_TARGET_DIR: C:\t
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --no-self-update
+      - uses: actions/cache/restore@v6
+        with:
+          path: C:\t
+          key: servo-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: servo-
+      - run: cargo build --release --locked
+      - uses: actions/upload-artifact@v7
+        with:
+          name: servo-app
+          path: C:\t\release\servo-app.exe
+          if-no-files-found: error
+      - run: cargo test --release --locked
+      # Also after a failed build: compiling Servo takes far longer than everything else.
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: C:\t
+          key: servo-${{ github.run_id }}-${{ github.run_attempt }}

@@ -1,0 +1,19 @@
+[package]
+name = "servo-app"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow"] }
+# subtlecrypto: encryption for scripts, which many sites ask for.
+servo = { version = "=0.9.0", features = ["subtlecrypto"] }
+# These are all part of Servo or eframe already. Named here for the types in their functions.
+dpi = "0.1"
+euclid = "0.22"
+gleam = "0.15"
+surfman = "0.14"
+url = "2.5"
+
+[profile.release]
+strip = true
